@@ -103,7 +103,9 @@
   .plan-track { height: 5px; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden; }
   .plan-fill { height: 100%; width: 48%; background: var(--brand-gold-bright); border-radius: 999px; }
 
-  /* Mobile layout: the left sidebar becomes a fixed bottom tab bar.
+  /* Mobile layout: the left sidebar becomes a fixed bottom tab bar,
+     icon-only and evenly spaced across the full width (no scrolling,
+     no labels) — the same pattern as Instagram/most native apps.
      Desktop styling above is untouched — this only kicks in under the
      breakpoint. The logo header and plan/seat card are desktop-only
      chrome, so they're hidden here rather than squeezed into the bar. */
@@ -120,19 +122,18 @@
     .sidebar-header, .plan-card { display: none; }
     .nav {
       flex: 1; flex-direction: row; align-items: stretch;
-      padding: 6px 4px; gap: 2px;
-      overflow-x: auto; -webkit-overflow-scrolling: touch;
+      padding: 4px 2px 6px; gap: 0;
     }
     .nav-item {
+      flex: 1 1 0; min-width: 0;
       flex-direction: column; justify-content: center; align-items: center;
-      gap: 3px; width: auto; min-width: 62px; flex-shrink: 0;
-      padding: 7px 6px 6px; border-radius: 12px;
-      font-size: 10.5px; line-height: 1.2; text-align: center;
-      white-space: nowrap;
+      gap: 0; width: auto;
+      padding: 10px 2px; border-radius: 12px;
     }
-    .nav-item span { white-space: nowrap; }
-    /* Same active/hover treatment as desktop (colors, weight) — only the
-       layout direction and sizing change for the bottom-bar context. */
+    .nav-item span { display: none; }
+    .nav-item svg { width: 22px; height: 22px; }
+    /* Same active/hover color treatment as desktop — only the layout
+       (icon-only, equal-width, no scroll) changes for the bottom bar. */
   }
  
   /* Top bar */
@@ -275,14 +276,48 @@
   }
   .profile-name { font-size: 14.5px; font-weight: 600; line-height: 1.2; text-align: left; }
   .profile-role { font-size: 13px; color: var(--ink-3); line-height: 1.2; text-align: left; }
+
+  /* Mobile search toggle / close — hidden on desktop, where the search
+     box is always visible inline. */
+  .mobile-search-btn { display: none; }
+  .mobile-search-close {
+    display: none; align-items: center; justify-content: center; width: 30px; height: 30px;
+    border: none; background: none; color: var(--ink-3); font-size: 24px; line-height: 1;
+    cursor: pointer; flex-shrink: 0; margin-left: 4px;
+  }
+
+  /* Mobile top bar: the fixed search box, firm name + role, and the
+     always-visible Auto Demo label don't fit a phone-width bar, so the
+     bar is trimmed to essentials (title, search icon, bell, avatar) and
+     tapping search expands it into a full-width overlay instead. */
+  @media (max-width: 768px) {
+    .topbar { padding: 0 14px; gap: 8px; }
+    .page-title { font-size: 16px; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .topbar-right { gap: 6px; }
+    .auto-demo-btn span, .auto-demo-stop-btn span { display: none; }
+    .auto-demo-btn, .auto-demo-stop-btn { padding: 0 9px; }
+    .mobile-search-btn { display: flex; }
+    .topbar-search { display: none; }
+    .topbar-search.is-mobile-active {
+      display: flex; position: fixed; top: 0; left: 0; right: 0; height: 64px;
+      z-index: 15; background: var(--paper); border: none; border-bottom: 1px solid var(--line);
+      border-radius: 0; padding: 0 14px; width: auto;
+    }
+    .topbar-search.is-mobile-active input { font-size: 16px; } /* avoid iOS auto-zoom on focus */
+    .mobile-search-close { display: flex; }
+    .profile-btn { border: none; background: none; padding: 0; gap: 0; }
+    .profile-btn > div:not(.avatar) { display: none; }
+    .profile-btn > svg { display: none; }
+  }
  
   /* Content */
   .content { flex: 1; padding: 24px; overflow-y: auto; }
   @media (max-width: 768px) {
     /* Fixed bottom tab bar needs the content to leave clearance so the
        last row of any page isn't hidden behind it (bar height ~ 52px
-       plus the icon/label stack, plus the iOS home-indicator inset). */
-    .content { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+       plus the icon stack, plus the iOS home-indicator inset). Side
+       padding is also tightened to a native-app feel on a phone width. */
+    .content { padding: 16px 14px calc(84px + env(safe-area-inset-bottom, 0px)); }
   }
   .page-head { margin-bottom: 20px; }
   .page-head h1 { font-size: 22.5px; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
@@ -1547,9 +1582,13 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
           <span>Stop Demo</span>
         </button>
-        <div class="search-box">
+        <button class="icon-btn mobile-search-btn" aria-label="Search" id="mobileSearchToggleBtn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6478" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+        <div class="search-box topbar-search" id="topbarSearchBox">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           <input id="globalSearchInput" placeholder="Search a client by name or ID…" />
+          <button class="mobile-search-close" id="mobileSearchCloseBtn" aria-label="Close search" type="button">&times;</button>
         </div>
         <button class="icon-btn" aria-label="Notifications" id="notificationsBellBtn">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6478" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -7657,8 +7696,32 @@ function initGlobalSearch() {
   const input = document.getElementById("globalSearchInput");
   if (!input) return;
   input.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") searchClientAndNavigate(input.value);
+    if (e.key === "Enter") {
+      searchClientAndNavigate(input.value);
+      closeMobileSearch();
+    }
   });
+
+  // Mobile only: the search box is hidden by default and expands into a
+  // full-width overlay when the search icon in the trimmed top bar is
+  // tapped, since there isn't room for a permanent search field there.
+  const box = document.getElementById("topbarSearchBox");
+  const openBtn = document.getElementById("mobileSearchToggleBtn");
+  const closeBtn = document.getElementById("mobileSearchCloseBtn");
+  if (openBtn && box) {
+    openBtn.addEventListener("click", () => {
+      box.classList.add("is-mobile-active");
+      input.focus();
+    });
+  }
+  if (closeBtn && box) {
+    closeBtn.addEventListener("click", () => closeMobileSearch());
+  }
+}
+
+function closeMobileSearch() {
+  const box = document.getElementById("topbarSearchBox");
+  if (box) box.classList.remove("is-mobile-active");
 }
 
 function bootstrapApp() {
