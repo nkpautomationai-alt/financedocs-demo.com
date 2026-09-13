@@ -216,6 +216,23 @@
   }
   .demo-tour-caption-bar.is-visible { display: block; }
 
+  @media (max-width: 768px) {
+    /* The bottom tab bar lives in the same lower strip the caption bar
+       used to anchor to on desktop — lift the caption above it (plus the
+       iOS home-indicator inset) so the two don't sit on top of each
+       other, and trim the glow on the spotlighted element so it doesn't
+       bleed into the title or neighboring topbar icons on a narrow bar. */
+    .demo-tour-caption-bar {
+      bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+      width: 92vw; padding: 12px 14px 10px; font-size: 13.5px;
+    }
+    .demo-tour-spotlight {
+      outline-width: 2px; outline-offset: 2px;
+      box-shadow: 0 0 0 4px rgba(224,160,32,0.22) !important;
+    }
+    @keyframes demoTourPulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(224,160,32,0.22); } 50% { box-shadow: 0 0 0 2px rgba(224,160,32,0.34); } }
+  }
+
   /* Segmented progress track — one clickable segment per step, styled
      like a Stories-style scrubber. Each segment fills left-to-right
      while its narration is playing, is fully filled once past, and
@@ -563,6 +580,15 @@
   }
   .lookup-input:focus { border-color: var(--blue); }
   .lookup-hint { font-size: 14px; color: var(--ink-3); margin-top: 10px; }
+
+  @media (max-width: 768px) {
+    /* The input + button pair doesn't have room to sit side by side on a
+       phone width — flex items don't shrink below their own content size
+       by default, so the button was overflowing past the card edge and
+       off the screen. Stack them instead. */
+    .lookup-row { flex-direction: column; }
+    .lookup-row > button { width: 100%; justify-content: center; }
+  }
   .loading-spinner-row { text-align: center; color: var(--ink-2); font-size: 15px; padding: 30px 20px; }
   .reminder-summary-row { padding: 12px 14px; font-size: 15px; color: var(--ink); border-bottom: 1px solid var(--line-soft); }
 
